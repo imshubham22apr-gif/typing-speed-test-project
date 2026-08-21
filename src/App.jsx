@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import "./App.css";
 import stopwatchImg from "./assets/stopwatch.png";
 import penImg from "./assets/pen.png";
@@ -42,7 +42,7 @@ function App() {
   }, [isStarted]);
 
   // Fetch leaderboard from backend
-  const fetchLeaderboard = async () => {
+  const fetchLeaderboard = useCallback(async () => {
     try {
       const response = await fetch(`${backendDomain}/api/leaderboard`);
       if (response.ok) {
@@ -52,7 +52,7 @@ function App() {
     } catch (err) {
       console.error("Error fetching leaderboard:", err);
     }
-  };
+  }, [backendDomain]);
 
   // Save player score to backend
   const saveScore = async (playerName, wpmScore, accuracyScore) => {
@@ -69,8 +69,9 @@ function App() {
 
   // Fetch leaderboard on mount
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchLeaderboard();
-  }, []);
+  }, [fetchLeaderboard]);
 
   // Complete the handleStart Function
   const handleStart = () => {
@@ -245,6 +246,7 @@ function App() {
               placeholder="Type exactly as shown in the blueprint above..."
               value={input}
               onChange={handleInput}
+              onPaste={(e) => e.preventDefault()}
               autoComplete="off"
               autoCapitalize="off"
               autoCorrect="off"
